@@ -1,6 +1,6 @@
 # SaaS Credits Platform
 
-Một hệ thống web SaaS demo cho phép người dùng đăng ký, mua các gói credits qua giả lập thanh toán, xem lịch sử giao dịch và mở khóa các tính năng tuỳ theo gói đã mua.
+Một module hệ thống web SaaS demo cho phép người dùng đăng ký, mua các gói credits qua giả lập thanh toán, xem lịch sử giao dịch và mở khóa các tính năng tuỳ theo gói đã mua.
 
 ## Tech Stack
 
