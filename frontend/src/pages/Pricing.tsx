@@ -19,8 +19,7 @@ const Pricing = () => {
   const [selectedPackage, setSelectedPackage] = useState<Package | null>(null);
   const [loading, setLoading] = useState(true);
   const [purchasing, setPurchasing] = useState(false);
-  const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
-  const yearlyDiscountRate = 0.2;
+
 
   useEffect(() => {
     void getPackages()
@@ -45,12 +44,6 @@ const Pricing = () => {
 
   const maxCredits = useMemo(() => Math.max(...packages.map((item) => item.credits), 0), [packages]);
   const middlePackage = packages[Math.floor(packages.length / 2)];
-  const getDisplayPrice = (price: number) =>
-    billingCycle === 'yearly' ? Math.round(price * 12 * (1 - yearlyDiscountRate)) : price;
-  const getDisplayCredits = (credits: number) =>
-    billingCycle === 'yearly' ? credits * 12 : credits;
-  const billingSuffix = billingCycle === 'yearly' ? 'yr' : 'mo';
-  const creditsSuffix = billingCycle === 'yearly' ? 'yr' : 'mo';
   const planBenefits: Record<string, string[]> = {
     starter: [
       'Standard processing',
@@ -86,26 +79,7 @@ const Pricing = () => {
         </div>
       </section>
 
-      <section className="billing-toggle-wrap" aria-label="Billing cycle">
-        <div className={`billing-toggle billing-toggle-${billingCycle}`}>
-          <span className="billing-toggle-indicator" aria-hidden="true" />
-          <button
-            type="button"
-            className={billingCycle === 'monthly' ? 'billing-option billing-option-active' : 'billing-option'}
-            onClick={() => setBillingCycle('monthly')}
-          >
-            Monthly
-          </button>
-          <button
-            type="button"
-            className={billingCycle === 'yearly' ? 'billing-option billing-option-active' : 'billing-option'}
-            onClick={() => setBillingCycle('yearly')}
-          >
-            Yearly
-            <span>Save 20%</span>
-          </button>
-        </div>
-      </section>
+
 
       {loading ? (
         <PanelSkeleton rows={4} />
@@ -118,10 +92,10 @@ const Pricing = () => {
               <h2>Free</h2>
               <div className="pricing-plan-price">
                 <strong>0</strong>
-                <span>VND/{billingSuffix}</span>
+                <span>VND/mo</span>
               </div>
               <p className="pricing-plan-meta">
-                {formatNumber(getDisplayCredits(100))} credits / {creditsSuffix}
+                10 credits / mo
               </p>
             </div>
             <ul>
@@ -153,11 +127,11 @@ const Pricing = () => {
               <div>
                 <h2>{item.name}</h2>
                 <div className="pricing-plan-price">
-                  <strong>{formatNumber(getDisplayPrice(item.price) / 1000)}k</strong>
-                  <span>VND/{billingSuffix}</span>
+                  <strong>{formatNumber(item.price / 1000)}k</strong>
+                  <span>VND/mo</span>
                 </div>
                 <p className="pricing-plan-meta">
-                  {formatNumber(getDisplayCredits(item.credits))} credits / {creditsSuffix}
+                  {formatNumber(item.credits)} credits / mo
                 </p>
               </div>
               <ul>
