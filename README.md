@@ -62,3 +62,25 @@ Dự án đã được cấu hình sẵn với Docker Compose.
 - **Frontend** sẽ chạy tại: `http://localhost:5173`
 - **Backend API** sẽ chạy tại: `http://localhost:8000`
 - **Swagger API Docs**: `http://localhost:8000/docs`
+
+## Chạy backend local
+
+Khi chạy backend ngoài Docker, hãy áp dụng migration trước rồi mới seed dữ liệu mẫu:
+
+```bash
+cd backend
+cp .env.example .env
+alembic upgrade head
+python3 seed.py
+uvicorn app.main:app --reload --port 3001
+```
+
+Các lệnh hữu ích:
+
+```bash
+alembic current
+alembic history
+alembic downgrade -1
+```
+
+`alembic upgrade head` tạo schema và indexes. `seed.py` chỉ thêm dữ liệu mặc định, không tự tạo bảng nữa.
