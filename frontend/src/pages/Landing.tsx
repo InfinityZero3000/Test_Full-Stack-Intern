@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getPackages } from '../api/packages';
 import { EmptyState } from '../components/EmptyState';
+import { PanelSkeleton } from '../components/Skeleton';
 import type { Package } from '../types';
 import { formatCurrency, formatNumber } from '../lib/format';
 
@@ -91,7 +92,11 @@ const Landing = () => {
         </div>
 
         {loading ? (
-          <section className="card">Loading packages...</section>
+          <div className="grid-3">
+            <PanelSkeleton rows={4} />
+            <PanelSkeleton rows={4} />
+            <PanelSkeleton rows={4} />
+          </div>
         ) : packages.length === 0 ? (
           <EmptyState title="No active packages yet" description="An admin can publish packages from the admin workspace." />
         ) : (

@@ -1,4 +1,7 @@
 import api from './axios';
+import type { Feature } from '../types';
+
+export const getToolCatalog = () => api.get<Feature[]>('/tools/catalog');
 
 export const runTool = (code: string) => {
   switch (code) {

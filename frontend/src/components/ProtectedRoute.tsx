@@ -1,11 +1,12 @@
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { RouteSkeleton } from './Skeleton';
 
 const ProtectedRoute = ({ adminOnly = false }: { adminOnly?: boolean }) => {
   const { user, isLoading } = useAuth();
 
   if (isLoading) {
-    return <div className="screen-center">Loading workspace...</div>;
+    return <RouteSkeleton />;
   }
 
   if (!user) {

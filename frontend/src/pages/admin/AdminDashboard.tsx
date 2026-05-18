@@ -3,9 +3,10 @@ import { getFeatures } from '../../api/features';
 import { getAdminPackages } from '../../api/packages';
 import { getAllTransactions } from '../../api/transactions';
 import { StatusBadge } from '../../components/StatusBadge';
-import { PageHeader, StatCard } from '../../components/ui';
+import { PanelSkeleton } from '../../components/Skeleton';
 import type { Feature, Package, Transaction } from '../../types';
 import { formatCurrency, formatDateTime, formatNumber } from '../../lib/format';
+import { Package2, Sparkles, CreditCard, TrendingUp } from 'lucide-react';
 
 const AdminDashboard = () => {
   const [packages, setPackages] = useState<Package[]>([]);
@@ -31,36 +32,101 @@ const AdminDashboard = () => {
 
   return (
     <div className="page-stack">
-      <PageHeader eyebrow="Admin overview" title="Admin dashboard" description="Operational view across packages, features, and billing activity." />
-      {loading && <section className="card">Loading admin overview...</section>}
-      {error && <section className="card error-panel">{error}</section>}
-      <div className="grid-4">
-        <StatCard label="Packages" value={packages.length} detail={`${packages.filter((item) => item.is_active).length} active`} />
-        <StatCard label="Features" value={features.length} />
-        <StatCard label="Transactions" value={transactions.length} />
-        <StatCard label="Revenue" value={formatCurrency(revenue)} />
+      <div className="page-header">
+        <div>
+          <p className="eyebrow">Admin overview</p>
+          <h1 className="page-title">Admin Dashboard</h1>
+          <p className="page-copy">Operational view across packages, features, and billing activity.</p>
+        </div>
       </div>
+
+      {error && <section className="card error-panel">{error}</section>}
+
+      <div className="grid-4">
+        <div className="card stat-card">
+          <div className="stat-card-ghost"><Package2 size={64} /></div>
+          <div className="stat-card-inner">
+            <div className="stat-card-row">
+              <div className="stat-icon-wrap"><Package2 size={15} /></div>
+              <span className="stat-label">Packages</span>
+            </div>
+            <div className="stat-value">{loading ? '—' : packages.length}</div>
+            <div className="stat-detail">{loading ? '' : `${packages.filter((p) => p.is_active).length} active`}</div>
+          </div>
+        </div>
+
+        <div className="card stat-card">
+          <div className="stat-card-ghost stat-card-ghost-secondary"><Sparkles size={64} /></div>
+          <div className="stat-card-inner">
+            <div className="stat-card-row">
+              <div className="stat-icon-wrap stat-icon-secondary"><Sparkles size={15} /></div>
+              <span className="stat-label">Features</span>
+            </div>
+            <div className="stat-value">{loading ? '—' : features.length}</div>
+            <div className="stat-detail">registered</div>
+          </div>
+        </div>
+
+        <div className="card stat-card">
+          <div className="stat-card-ghost stat-card-ghost-info"><CreditCard size={64} /></div>
+          <div className="stat-card-inner">
+            <div className="stat-card-row">
+              <div className="stat-icon-wrap stat-icon-info"><CreditCard size={15} /></div>
+              <span className="stat-label">Transactions</span>
+            </div>
+            <div className="stat-value">{loading ? '—' : transactions.length}</div>
+            <div className="stat-detail">total</div>
+          </div>
+        </div>
+
+        <div className="card stat-card">
+          <div className="stat-card-ghost"><TrendingUp size={64} /></div>
+          <div className="stat-card-inner">
+            <div className="stat-card-row">
+              <div className="stat-icon-wrap"><TrendingUp size={15} /></div>
+              <span className="stat-label">Revenue</span>
+            </div>
+            <div className="stat-value" style={{ fontSize: 22 }}>{loading ? '—' : formatCurrency(revenue)}</div>
+            <div className="stat-detail">from successful purchases</div>
+          </div>
+        </div>
+      </div>
+
       <section className="panel">
-        <div className="card" style={{ border: 0, boxShadow: 'none' }}>
-          <h2>Latest transactions</h2>
+        <div style={{ padding: '18px 20px 12px', borderBottom: '1px solid var(--border)' }}>
+          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>Latest transactions</h3>
         </div>
-        <div className="table-wrap">
-          <table className="data-table">
-            <tbody>
-              {transactions.slice(0, 6).map((item) => (
-                <tr key={item.id}>
-                  <td>
-                    <strong>{item.package_name}</strong>
-                    <div className="muted">{formatDateTime(item.created_at)}</div>
-                  </td>
-                  <td>{formatNumber(item.credits)} credits</td>
-                  <td>{formatCurrency(item.amount)}</td>
-                  <td><StatusBadge status={item.status} /></td>
+        {loading ? (
+          <PanelSkeleton rows={4} />
+        ) : (
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Package</th>
+                  <th>Credits</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Date</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {transactions.slice(0, 6).map((item) => (
+                  <tr key={item.id}>
+                    <td>
+                      <strong style={{ fontSize: 13 }}>{item.package_name}</strong>
+                      <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>{formatDateTime(item.created_at)}</div>
+                    </td>
+                    <td>{formatNumber(item.credits)}</td>
+                    <td style={{ fontWeight: 600 }}>{formatCurrency(item.amount)}</td>
+                    <td><StatusBadge status={item.status} /></td>
+                    <td style={{ color: 'var(--muted)', fontSize: 13 }}>{formatDateTime(item.created_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
     </div>
   );

@@ -65,3 +65,9 @@ export interface PurchaseResponse {
   currentCredits: number;
   unlockedFeatures: string[];
 }
+
+export interface DemoAccount {
+  label: string;
+  email: string;
+  password: string;
+}

@@ -7,6 +7,7 @@ export const StatusBadge = ({ status }: { status: TransactionStatus }) => {
 };
 
 export const LogTypeBadge = ({ type }: { type: CreditLogType }) => {
-  const className = type === 'PURCHASE' ? 'badge-success' : type === 'USAGE' ? 'badge-warning' : 'badge-neutral';
+  const className =
+    type === 'PURCHASE' ? 'badge-purchase' : type === 'USAGE' ? 'badge-usage' : 'badge-adjustment';
   return <span className={`badge ${className}`}>{type}</span>;
 };

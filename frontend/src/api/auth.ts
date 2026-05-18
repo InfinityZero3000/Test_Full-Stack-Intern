@@ -1,4 +1,5 @@
 import api from './axios';
+import type { DemoAccount } from '../types';
 
 export const loginRequest = async (email: string, password: string) => {
   const body = new URLSearchParams();
@@ -8,3 +9,5 @@ export const loginRequest = async (email: string, password: string) => {
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
   });
 };
+
+export const getDemoAccounts = () => api.get<DemoAccount[]>('/auth/demo-accounts');
