@@ -1,86 +1,187 @@
-# SaaS Credits Platform
+# CreditFlow — SaaS Credits Platform
 
-Một module hệ thống web SaaS demo cho phép người dùng đăng ký, mua các gói credits qua giả lập thanh toán, xem lịch sử giao dịch và mở khóa các tính năng tuỳ theo gói đã mua.
+> Nền tảng SaaS demo quản lý credits: đăng ký tài khoản, mua gói credits qua mock payment, mở khóa tính năng và theo dõi lịch sử giao dịch.
+
+---
+
+## Mục lục
+
+- [Screenshots](#screenshots)
+- [Tech Stack](#tech-stack)
+- [Tính năng](#tính-năng)
+- [Kiến trúc](#kiến-trúc)
+- [Database Schema](#database-schema)
+- [Chạy với Docker](#chạy-với-docker)
+- [Chạy Backend Local](#chạy-backend-local)
+- [Tài khoản demo](#tài-khoản-demo)
+- [API Docs](#api-docs)
+
+---
+
+## Screenshots
+
+### Dashboard
+![Dashboard](frontend/public/dashboard-page.png)
+
+### Pricing — Mua Credits
+![Pricing](frontend/public/pricing-page.png)
+
+---
 
 ## Tech Stack
 
-- **Frontend**: ReactJS (Vite, TypeScript), Tailwind CSS (Dự kiến)
-- **Backend**: FastAPI (Python), SQLAlchemy, Alembic
-- **Database**: PostgreSQL
-- **DevOps**: Docker, Docker Compose
+| Layer | Công nghệ |
+|---|---|
+| Frontend | React 18, TypeScript, Vite |
+| Backend | FastAPI (Python), SQLAlchemy, Alembic |
+| Database | PostgreSQL |
+| Auth | JWT (Bearer token) |
+| DevOps | Docker, Docker Compose |
 
-## Tính năng chính
+---
 
-- **Xác thực**: Đăng ký, đăng nhập JWT.
-- **Quản lý Package**: Hiển thị các gói credits đang hoạt động.
-- **Mua Credits (Mock Payment)**: Giả lập thanh toán mua credits an toàn thông qua Database Transaction, xử lý Idempotency Key.
-- **Mở khóa Feature**: Tính năng tự động được mở dựa trên gói credits.
-- **Lịch sử giao dịch**: Lưu trữ audit tables cho Transactions và Credit Logs.
-- **Kiểm soát truy cập (RBAC / Feature-based)**: Phân quyền API theo Role và kiểm tra quyền sử dụng Feature.
+## Tính năng
 
-## Kiến trúc tổng quan
+- **Xác thực** — Đăng ký, đăng nhập, JWT protected routes
+- **Pricing** — Xem và mua gói credits (Free / Starter / Creator / Business)
+- **Mock Payment** — Giả lập thanh toán, idempotency key chống mua trùng
+- **Mở khóa Feature** — Feature tự động unlock sau khi mua gói tương ứng
+- **Dashboard** — Xem số dư credits, lịch sử giao dịch, credit logs
+- **Admin** — Quản lý packages, features, xem toàn bộ transactions
+- **RBAC** — Phân quyền theo Role (admin / user) và Feature permission
 
-Mô hình Client-Server:
-`Frontend (React)` <--> `Backend API (FastAPI)` <--> `Database (PostgreSQL)`
-- Hệ thống chạy hoàn toàn biệt lập và độc lập trong các container Docker rêng biệt.
+---
 
-## Database Schema Overview
+## Kiến trúc
 
-Bao gồm các bảng chính:
-- `users`: Quản lý tài khoản và số dư credits hiện tại.
-- `packages`: Các gói credits có sẵn.
-- `features`: Danh sách các tính năng của hệ thống.
-- `package_features`: Quan hệ n-n giữa gói và tính năng.
-- `transactions`: Lịch sử giao dịch thanh toán mua gói.
-- `user_features`: Danh sách quyền truy cập tính năng của user.
-- `credit_logs`: Audit log ghi nhận biến động số dư credits.
+```
+Browser (React)
+    │
+    ▼
+FastAPI Backend  ──►  PostgreSQL
+    │
+    └── JWT Auth
+    └── Role Guard
+    └── Feature Guard
+    └── Mock Payment Service
+```
 
-## Hướng dẫn cài đặt & Chạy dự án (Local)
+Mỗi service chạy trong container Docker riêng biệt, giao tiếp qua internal network.
 
-Dự án đã được cấu hình sẵn với Docker Compose.
+---
 
-**Yêu cầu môi trường:** Cài đặt sẵn Docker và Docker Compose.
+## Database Schema
 
-1. **Clone repository:**
-   ```bash
-   git clone <repo-url>
-   cd Test_Full-Stack-Intern
-   ```
+```
+users ──── credit_logs
+  │
+  ├──── transactions ──── packages ──── package_features ──── features
+  │
+  └──── user_features ──── features
+```
 
-2. **Cấu hình biến môi trường:**
-   Hệ thống có sẵn các file `.env.example`. Hãy copy thành `.env` nếu cần tinh chỉnh:
-   ```bash
-   cp backend/.env.example backend/.env
-   cp frontend/.env.example frontend/.env
-   ```
+| Bảng | Mô tả |
+|---|---|
+| `users` | Tài khoản, role, số dư credits |
+| `packages` | Gói credits (giá, số credits, trạng thái) |
+| `features` | Danh sách tính năng hệ thống |
+| `package_features` | Quan hệ n-n: gói ↔ tính năng |
+| `transactions` | Lịch sử thanh toán (immutable) |
+| `user_features` | Tính năng đã unlock của từng user |
+| `credit_logs` | Audit log biến động số dư credits |
 
-3. **Khởi chạy bằng Docker Compose:**
-   ```bash
-   docker-compose up --build
-   ```
+---
 
-- **Frontend** sẽ chạy tại: `http://localhost:5173`
-- **Backend API** sẽ chạy tại: `http://localhost:8000`
-- **Swagger API Docs**: `http://localhost:8000/docs`
+## Chạy với Docker
 
-## Chạy backend local
+**Yêu cầu:** Docker Desktop đang chạy.
 
-Khi chạy backend ngoài Docker, hãy áp dụng migration trước rồi mới seed dữ liệu mẫu:
+```bash
+# 1. Clone repo
+git clone <repo-url>
+cd Test_Full-Stack-Intern
+
+# 2. (Tuỳ chọn) Copy env nếu muốn tuỳ chỉnh
+cp backend/.env.example backend/.env
+
+# 3. Build và khởi chạy
+docker-compose up --build
+```
+
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:5173 |
+| Backend API | http://localhost:8000 |
+| Swagger Docs | http://localhost:8000/docs |
+
+Dừng hệ thống:
+```bash
+docker-compose down
+```
+
+---
+
+## Chạy Backend Local
+
+Dùng khi phát triển backend mà không cần Docker.
 
 ```bash
 cd backend
-cp .env.example .env
-alembic upgrade head
-python3 seed.py
+cp .env.example .env          # cấu hình DATABASE_URL trỏ về Postgres local
+
+alembic upgrade head          # tạo schema + indexes
+python3 seed.py               # seed dữ liệu mẫu (packages, features, admin)
+
 uvicorn app.main:app --reload --port 3001
 ```
 
-Các lệnh hữu ích:
+Các lệnh Alembic hữu ích:
 
 ```bash
-alembic current
-alembic history
-alembic downgrade -1
+alembic current               # xem migration hiện tại
+alembic history               # xem toàn bộ lịch sử migration
+alembic downgrade -1          # rollback 1 bước
 ```
 
-`alembic upgrade head` tạo schema và indexes. `seed.py` chỉ thêm dữ liệu mặc định, không tự tạo bảng nữa.
+> `seed.py` chỉ insert dữ liệu mặc định, không tự tạo bảng — phải chạy `alembic upgrade head` trước.
+
+---
+
+## Tài khoản demo
+
+Sau khi seed, hệ thống có sẵn các tài khoản:
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@example.com | password123 |
+| User | user@example.com | password123 |
+
+---
+
+## API Docs
+
+Swagger UI tự động sinh từ FastAPI:
+
+```
+http://localhost:8000/docs
+```
+
+Các nhóm endpoint chính:
+
+```
+POST  /auth/register
+POST  /auth/login
+GET   /auth/me
+
+GET   /packages
+POST  /credits/purchase
+GET   /credits/balance
+GET   /credits/logs
+
+GET   /transactions/me
+GET   /users/me/features
+
+POST  /admin/packages
+PATCH /admin/packages/:id
+GET   /admin/transactions
+```
