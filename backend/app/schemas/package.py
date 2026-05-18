@@ -1,11 +1,11 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Optional, List
 import uuid
 from datetime import datetime
 
 class FeatureBase(BaseModel):
-    code: str
-    name: str
+    code: str = Field(min_length=1)
+    name: str = Field(min_length=1)
     description: Optional[str] = None
 
 class FeatureCreate(FeatureBase):
@@ -16,23 +16,23 @@ class FeatureResponse(FeatureBase):
     created_at: datetime
     updated_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class PackageBase(BaseModel):
-    name: str
+    name: str = Field(min_length=1)
     description: Optional[str] = None
-    price: float
-    credits: int
+    price: float = Field(ge=0)
+    credits: int = Field(gt=0)
     is_active: bool = True
 
 class PackageCreate(PackageBase):
-    feature_ids: List[uuid.UUID] = []
+    feature_ids: List[uuid.UUID] = Field(default_factory=list)
 
-class PackageUpdate(PackageBase):
-    name: Optional[str] = None
-    price: Optional[float] = None
-    credits: Optional[int] = None
+class PackageUpdate(BaseModel):
+    name: Optional[str] = Field(default=None, min_length=1)
+    description: Optional[str] = None
+    price: Optional[float] = Field(default=None, ge=0)
+    credits: Optional[int] = Field(default=None, gt=0)
     is_active: Optional[bool] = None
     feature_ids: Optional[List[uuid.UUID]] = None
 
@@ -42,5 +42,4 @@ class PackageResponse(PackageBase):
     updated_at: datetime
     features: List[FeatureResponse] = []
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

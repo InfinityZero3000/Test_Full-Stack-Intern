@@ -14,15 +14,18 @@ from app.schemas.credit import PurchaseRequest, PurchaseResponse
 class CreditService:
     @staticmethod
     def purchase_package(db: Session, user: User, request: PurchaseRequest) -> PurchaseResponse:
-        # 1. Check Idempotency Key
+        # Replayed requests must not create new money-like side effects.
         existing_txn = db.query(Transaction).filter(
             Transaction.idempotency_key == request.idempotencyKey
         ).first()
 
         if existing_txn:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail="Transaction with this idempotency key already exists."
+            return PurchaseResponse(
+                transactionId=existing_txn.id,
+                status=existing_txn.status,
+                creditsAdded=existing_txn.credits if existing_txn.status == TransactionStatus.SUCCESS else 0,
+                currentCredits=user.current_credits,
+                unlockedFeatures=[],
             )
 
         # 2. Validate Package
@@ -39,12 +42,10 @@ class CreditService:
         new_features_codes = []
 
         try:
-            # 4. Database Transaction Context
-            
-            # Pessimistic Locking on User to prevent concurrent credit updates
+            # Lock the wallet row so concurrent purchases cannot overwrite the balance.
             user_lock = db.query(User).filter(User.id == user.id).with_for_update().first()
 
-            # Create Transaction Record
+            # Snapshot purchase values so later package edits do not rewrite history.
             new_txn = Transaction(
                 user_id=user_lock.id,
                 package_id=package.id,

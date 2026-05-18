@@ -1,82 +1,77 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
-import api from '../api/axios';
+import { useState } from 'react';
+import type { FormEvent } from 'react';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { Package } from 'lucide-react';
+import { loginRequest } from '../api/auth';
+import { useAuth } from '../hooks/useAuth';
+import { getApiErrorMessage } from '../lib/errors';
 
 const Login = () => {
+  const { user, login } = useAuth();
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
-  const navigate = useNavigate();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  if (user) return <Navigate to="/dashboard" replace />;
+
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
     setLoading(true);
     try {
-      const response = await api.post('/auth/login', { email, password });
-      login(response.data.access_token, response.data.user);
-      toast.success('Logged in successfully!');
+      const response = await loginRequest(email, password);
+      await login(response.data.access_token);
+      toast.success('Logged in successfully');
       navigate('/dashboard');
-    } catch (error: any) {
-      toast.error(error.response?.data?.detail || 'Failed to login. Please check your credentials.');
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, 'Unable to sign in'));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center">
-      <div className="max-w-md w-full bg-white p-8 rounded-xl shadow-lg border border-gray-100">
-        <div className="text-center mb-8">
-          <Package className="w-12 h-12 text-indigo-600 mx-auto mb-4" />
-          <h2 className="text-3xl font-bold text-gray-900">Welcome back</h2>
-          <p className="text-gray-500 mt-2">Sign in to manage your credits and tools</p>
+    <div className="auth-shell">
+      <aside className="auth-aside">
+        <div className="brand">
+          <span className="brand-mark">CF</span>
+          <span>
+            <strong>CreditFlow</strong>
+            <small style={{ color: 'rgba(255,255,255,.72)' }}>Billing-ready SaaS credits</small>
+          </span>
         </div>
-
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <div>
+          <p className="eyebrow" style={{ color: 'rgba(255,255,255,.72)' }}>
+            Workspace access
+          </p>
+          <h1 style={{ margin: 0, fontSize: 42 }}>Keep every credit, package, and transaction in view.</h1>
+        </div>
+      </aside>
+      <main className="auth-panel">
+        <section className="card auth-card page-stack">
           <div>
-            <label className="block text-sm font-medium text-gray-700">Email address</label>
-            <input
-              type="email"
-              required
-              className="mt-1 block w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-            />
+            <p className="eyebrow">Welcome back</p>
+            <h1 className="auth-title">Sign in</h1>
+            <p className="page-copy">Manage credits, unlocked features, and billing history.</p>
           </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Password</label>
-            <input
-              type="password"
-              required
-              className="mt-1 block w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 transition-all"
-          >
-            {loading ? 'Signing in...' : 'Sign in'}
-          </button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-gray-600">
-          Don't have an account?{' '}
-          <Link to="/register" className="font-medium text-indigo-600 hover:text-indigo-500">
-            Sign up now
-          </Link>
-        </p>
-      </div>
+          <form className="form-grid" onSubmit={handleSubmit}>
+            <label className="form-label">
+              Email
+              <input className="field" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            </label>
+            <label className="form-label">
+              Password
+              <input className="field" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            </label>
+            <button className="primary-button" disabled={loading}>
+              {loading ? 'Signing in...' : 'Sign in'}
+            </button>
+          </form>
+          <p className="page-copy">
+            New here? <Link className="text-link" to="/register">Create an account</Link>
+          </p>
+        </section>
+      </main>
     </div>
   );
 };

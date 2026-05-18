@@ -1,5 +1,5 @@
 from app.models.base import Base
-from app.models.enums import Role, TransactionStatus, CreditLogType
+from app.models.enums import CreditLogType, FeatureCode, Role, TransactionStatus
 from app.models.user import User
 from app.models.package import Package
 from app.models.feature import Feature

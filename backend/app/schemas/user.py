@@ -1,15 +1,16 @@
-from pydantic import BaseModel, EmailStr
-from typing import Optional
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from typing import List, Optional
 import uuid
 from datetime import datetime
 from app.models.enums import Role
+from app.schemas.package import FeatureResponse
 
 class UserBase(BaseModel):
     email: EmailStr
     full_name: Optional[str] = None
 
 class UserCreate(UserBase):
-    password: str
+    password: str = Field(min_length=8)
 
 class UserResponse(UserBase):
     id: uuid.UUID
@@ -18,8 +19,7 @@ class UserResponse(UserBase):
     created_at: datetime
     updated_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class Token(BaseModel):
     access_token: str
@@ -32,3 +32,9 @@ class TokenData(BaseModel):
 class UserLogin(BaseModel):
     email: EmailStr
     password: str
+
+class UserCreditsResponse(BaseModel):
+    current_credits: int
+
+class UserFeaturesResponse(BaseModel):
+    features: List[FeatureResponse]

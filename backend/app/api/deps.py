@@ -1,4 +1,5 @@
 from typing import Generator
+from uuid import UUID
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import jwt, JWTError
@@ -30,7 +31,7 @@ def get_current_user(
     except JWTError:
         raise credentials_exception
     
-    user = db.query(User).filter(User.id == token_data.id).first()
+    user = db.query(User).filter(User.id == UUID(token_data.id)).first()
     if user is None:
         raise credentials_exception
     return user
