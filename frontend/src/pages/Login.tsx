@@ -99,12 +99,16 @@ const Login = () => {
         </section>
       </main>
       <aside className="auth-aside">
-        <BrandLogo light />
-        <div>
-          <p className="eyebrow" style={{ color: 'rgba(255,255,255,.72)' }}>
+        <div style={{ position: 'relative', zIndex: 2 }}>
+          <BrandLogo light />
+        </div>
+        <div style={{ position: 'relative', zIndex: 2 }}>
+          <p className="eyebrow" style={{ color: 'rgba(255,255,255,.9)', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: '12px' }}>
             Workspace access
           </p>
-          <h1 style={{ margin: 0, fontSize: 42 }}>Keep every credit, package, and transaction in view.</h1>
+          <h1 style={{ margin: 0, fontSize: 44, lineHeight: 1.1, textShadow: '0 4px 24px rgba(0,0,0,0.2)' }}>
+            Keep every credit, package, and transaction in view.
+          </h1>
         </div>
       </aside>
     </div>

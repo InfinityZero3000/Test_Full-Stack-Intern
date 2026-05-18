@@ -13,6 +13,8 @@ export interface Feature {
   code: string;
   name: string;
   description?: string | null;
+  category?: string;
+  icon?: string;
   created_at?: string;
   updated_at?: string;
 }

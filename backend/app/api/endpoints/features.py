@@ -50,3 +50,13 @@ def update_feature(feature_id: str, feature_in: FeatureCreate, db: Session = Dep
     db.commit()
     db.refresh(feature)
     return feature
+
+@router.delete("/{feature_id}", dependencies=[Depends(get_current_admin)])
+def delete_feature(feature_id: str, db: Session = Depends(get_db)) -> Any:
+    feature = db.query(Feature).filter(Feature.id == UUID(feature_id)).first()
+    if not feature:
+        raise HTTPException(status_code=404, detail="Feature not found")
+
+    db.delete(feature)
+    db.commit()
+    return {"message": "Feature deleted successfully"}

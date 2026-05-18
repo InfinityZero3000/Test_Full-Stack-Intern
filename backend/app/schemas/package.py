@@ -7,6 +7,8 @@ class FeatureBase(BaseModel):
     code: str = Field(min_length=1)
     name: str = Field(min_length=1)
     description: Optional[str] = None
+    category: str = Field(default="Core")
+    icon: str = Field(default="Star")
 
 class FeatureCreate(FeatureBase):
     pass

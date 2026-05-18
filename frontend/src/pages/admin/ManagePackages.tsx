@@ -300,15 +300,15 @@ const ManagePackages = () => {
                   </div>
                   <div className="grid-2" style={{ gap: 12 }}>
                     <label className="form-label">
-                      Price (USD) *
+                      Price (VND) *
                       <div className="mp-input-prefix-wrap">
-                        <span className="mp-input-prefix">$</span>
+                        <span className="mp-input-prefix">₫</span>
                         <input
                           className="field mp-prefixed-input"
                           type="number"
                           min="0"
-                          step="0.01"
-                          placeholder="0.00"
+                          step="1"
+                          placeholder="0"
                           value={form.price}
                           onChange={(e) => setForm({ ...form, price: Number(e.target.value) })}
                           required
@@ -333,7 +333,7 @@ const ManagePackages = () => {
                   </div>
                   {form.price > 0 && form.credits > 0 && (
                     <div className="mp-pricing-preview">
-                      <span>≈ {(form.credits / form.price).toFixed(1)} credits per $1</span>
+                      <span>≈ {(form.credits / (form.price / 1000)).toFixed(1)} credits per 1,000 ₫</span>
                     </div>
                   )}
                 </div>

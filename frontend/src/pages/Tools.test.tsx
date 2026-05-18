@@ -37,7 +37,7 @@ describe('Tools', () => {
       ['/tools'],
     );
 
-    expect(await screen.findAllByText('Locked')).toHaveLength(4);
-    expect(screen.getAllByText('Upgrade to unlock')).toHaveLength(4);
+    expect(await screen.findAllByText('Locked', { selector: '.tl-badge' })).toHaveLength(4);
+    expect(screen.getAllByText('Upgrade to Unlock')).toHaveLength(4);
   });
 });

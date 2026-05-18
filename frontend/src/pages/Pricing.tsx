@@ -20,6 +20,7 @@ const Pricing = () => {
   const [loading, setLoading] = useState(true);
   const [purchasing, setPurchasing] = useState(false);
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
+  const yearlyDiscountRate = 0.2;
 
   useEffect(() => {
     void getPackages()
@@ -44,6 +45,12 @@ const Pricing = () => {
 
   const maxCredits = useMemo(() => Math.max(...packages.map((item) => item.credits), 0), [packages]);
   const middlePackage = packages[Math.floor(packages.length / 2)];
+  const getDisplayPrice = (price: number) =>
+    billingCycle === 'yearly' ? Math.round(price * 12 * (1 - yearlyDiscountRate)) : price;
+  const getDisplayCredits = (credits: number) =>
+    billingCycle === 'yearly' ? credits * 12 : credits;
+  const billingSuffix = billingCycle === 'yearly' ? 'yr' : 'mo';
+  const creditsSuffix = billingCycle === 'yearly' ? 'yr' : 'mo';
   const planBenefits: Record<string, string[]> = {
     starter: [
       'Standard processing',
@@ -80,7 +87,8 @@ const Pricing = () => {
       </section>
 
       <section className="billing-toggle-wrap" aria-label="Billing cycle">
-        <div className="billing-toggle">
+        <div className={`billing-toggle billing-toggle-${billingCycle}`}>
+          <span className="billing-toggle-indicator" aria-hidden="true" />
           <button
             type="button"
             className={billingCycle === 'monthly' ? 'billing-option billing-option-active' : 'billing-option'}
@@ -110,9 +118,11 @@ const Pricing = () => {
               <h2>Free</h2>
               <div className="pricing-plan-price">
                 <strong>0</strong>
-                <span>VND/mo</span>
+                <span>VND/{billingSuffix}</span>
               </div>
-              <p className="pricing-plan-meta">100 credits / mo</p>
+              <p className="pricing-plan-meta">
+                {formatNumber(getDisplayCredits(100))} credits / {creditsSuffix}
+              </p>
             </div>
             <ul>
               <li><Check size={18} /> Basic generation tools</li>
@@ -135,15 +145,20 @@ const Pricing = () => {
               ].filter(Boolean).join(' ')}
               key={item.id}
             >
-              {item.id === middlePackage?.id && <span className="pricing-plan-ribbon">Most popular</span>}
-              {item.name.toLowerCase() === 'starter' && <span className="pricing-plan-tag">Best value</span>}
+              {item.name.toLowerCase() === 'starter' ? (
+                <span className="pricing-plan-tag">Best value</span>
+              ) : item.id === middlePackage?.id ? (
+                <span className="pricing-plan-ribbon">Most popular</span>
+              ) : null}
               <div>
                 <h2>{item.name}</h2>
                 <div className="pricing-plan-price">
-                  <strong>{formatNumber(item.price / 1000)}k</strong>
-                  <span>VND/mo</span>
+                  <strong>{formatNumber(getDisplayPrice(item.price) / 1000)}k</strong>
+                  <span>VND/{billingSuffix}</span>
                 </div>
-                <p className="pricing-plan-meta">{formatNumber(item.credits)} credits / mo</p>
+                <p className="pricing-plan-meta">
+                  {formatNumber(getDisplayCredits(item.credits))} credits / {creditsSuffix}
+                </p>
               </div>
               <ul>
                 {item.features.map((feature) => (
@@ -214,11 +229,15 @@ const Pricing = () => {
             </div>
             <div>
               <span className="muted">Price</span>
-              <strong>{formatCurrency(selectedPackage.price)}</strong>
+              <strong>{formatCurrency(getDisplayPrice(selectedPackage.price))}</strong>
             </div>
             <div>
               <span className="muted">Credits</span>
-              <strong>{formatNumber(selectedPackage.credits)}</strong>
+              <strong>{formatNumber(getDisplayCredits(selectedPackage.credits))}</strong>
+            </div>
+            <div>
+              <span className="muted">Billing cycle</span>
+              <strong>{billingCycle === 'yearly' ? 'Yearly (save 20%)' : 'Monthly'}</strong>
             </div>
             <div className="payment-method-row">
               <span className="badge badge-neutral">Mock payment</span>

@@ -766,7 +766,10 @@ select {
   position: relative;
   width: 36px;
   height: 32px;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .brand-wallet-body {
@@ -1729,14 +1732,27 @@ select {
 }
 
 .auth-aside {
+  position: relative;
   padding: 48px;
   background:
-    linear-gradient(160deg, rgba(217, 66, 0, 0.97), rgba(255, 78, 0, 0.92)),
-    url('./assets/hero.png') center/cover;
+    linear-gradient(145deg, rgba(230, 72, 0, 0.92) 0%, rgba(190, 50, 0, 0.95) 100%),
+    url('./assets/auth-bg.svg') center/cover no-repeat;
   color: white;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  align-items: flex-start;
+  overflow: hidden;
+}
+
+.auth-aside::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url('./assets/auth-bg.svg') center/cover no-repeat;
+  opacity: 1;
+  pointer-events: none;
+  mix-blend-mode: screen;
 }
 
 .auth-panel {
@@ -1825,19 +1841,35 @@ select {
 }
 
 .billing-toggle {
-  display: inline-flex;
+  position: relative;
+  display: grid;
+  grid-template-columns: 150px 245px;
   align-items: center;
-  gap: 4px;
+  width: min(405px, calc(100vw - 32px));
   padding: 5px;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: rgba(239, 244, 255, 0.88);
   box-shadow: 0 10px 24px rgba(11, 28, 48, 0.04);
+  isolation: isolate;
+  transition:
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    transform 0.22s ease;
+}
+
+.billing-toggle:hover {
+  border-color: rgba(255, 78, 0, 0.22);
+  box-shadow: 0 16px 34px rgba(255, 78, 0, 0.12);
+  transform: translateY(-1px);
 }
 
 .billing-option {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   min-height: 44px;
   padding: 0 22px;
@@ -1846,22 +1878,77 @@ select {
   color: var(--muted);
   background: transparent;
   cursor: pointer;
+  font-weight: 500;
+  transition:
+    color 0.2s ease,
+    background 0.24s ease,
+    box-shadow 0.24s ease,
+    transform 0.18s ease;
+}
+
+.billing-option:hover {
+  color: var(--text);
+  transform: translateY(-1px);
+}
+
+.billing-option:active {
+  transform: translateY(0) scale(0.985);
 }
 
 .billing-option span {
   padding: 3px 8px;
   border-radius: 999px;
-  color: white;
-  background: rgba(255, 255, 255, 0.18);
+  color: var(--primary-strong);
+  background: rgba(255, 78, 0, 0.12);
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
+  transition:
+    background 0.22s ease,
+    transform 0.22s ease,
+    box-shadow 0.22s ease;
 }
 
 .billing-option-active {
   color: white;
+  animation: billing-label-pop 0.28s ease both;
+}
+
+.billing-option-active span {
+  color: white;
+  background: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 6px 14px rgba(138, 41, 0, 0.18);
+  transform: translateY(-1px);
+}
+
+.billing-toggle-indicator {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  z-index: 0;
+  width: 150px;
+  height: calc(100% - 10px);
+  border-radius: 999px;
   background: var(--primary);
-  box-shadow: 0 10px 22px rgba(255, 78, 0, 0.2);
+  box-shadow: 0 10px 22px rgba(255, 78, 0, 0.22);
+  transform: translateX(0);
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease;
+}
+
+.billing-toggle-yearly .billing-toggle-indicator {
+  width: 245px;
+  transform: translateX(150px);
+}
+
+@keyframes billing-label-pop {
+  from {
+    transform: scale(0.97);
+  }
+  to {
+    transform: scale(1);
+  }
 }
 
 .pricing-loading {

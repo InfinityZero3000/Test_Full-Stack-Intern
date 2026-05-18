@@ -11,6 +11,8 @@ class Feature(Base):
     code = Column(String, unique=True, index=True, nullable=False)
     name = Column(String, nullable=False)
     description = Column(Text, nullable=True)
+    category = Column(String, default="Core", nullable=False)
+    icon = Column(String, default="star", nullable=False)
     created_at = Column(DateTime, default=utc_now)
     updated_at = Column(DateTime, default=utc_now, onupdate=utc_now)
 
