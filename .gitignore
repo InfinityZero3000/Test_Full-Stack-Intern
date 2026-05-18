@@ -65,3 +65,4 @@ Icon
 # Docker
 .docker/
 docker-compose.override.yml
+docs/superpowers/
