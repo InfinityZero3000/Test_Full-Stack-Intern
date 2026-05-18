@@ -38,3 +38,9 @@ class UserCreditsResponse(BaseModel):
 
 class UserFeaturesResponse(BaseModel):
     features: List[FeatureResponse]
+
+
+class DemoAccountResponse(BaseModel):
+    label: str
+    email: EmailStr
+    password: str

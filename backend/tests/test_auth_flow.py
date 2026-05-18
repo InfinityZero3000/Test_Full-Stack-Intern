@@ -59,3 +59,16 @@ def test_login_rejects_wrong_password_and_protected_endpoint_requires_auth(clien
     )
     assert login_response.status_code == 400
     assert client.get("/api/v1/users/me").status_code == 401
+
+
+def test_demo_accounts_only_return_seeded_users(client, db_session):
+    from seed import seed_data
+
+    assert client.get("/api/v1/auth/demo-accounts").json() == []
+    seed_data(db_session)
+    response = client.get("/api/v1/auth/demo-accounts")
+    assert response.status_code == 200
+    assert [account["email"] for account in response.json()] == [
+        "user@example.com",
+        "admin@example.com",
+    ]

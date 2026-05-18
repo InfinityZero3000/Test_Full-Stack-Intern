@@ -8,8 +8,9 @@ from app.core.database import get_db
 from app.core.security import verify_password, get_password_hash, create_access_token
 from app.core.config import settings
 from app.models.user import User
-from app.schemas.user import UserCreate, UserResponse, Token
+from app.schemas.user import DemoAccountResponse, UserCreate, UserResponse, Token
 from app.api.deps import get_current_user
+from seed import DEMO_ACCOUNTS
 
 router = APIRouter()
 
@@ -55,3 +56,18 @@ def read_user_me(current_user: User = Depends(get_current_user)) -> Any:
     Get current user.
     """
     return current_user
+
+
+@router.get("/demo-accounts", response_model=list[DemoAccountResponse])
+def read_demo_accounts(db: Session = Depends(get_db)) -> Any:
+    seeded_emails = {
+        user.email
+        for user in db.query(User)
+        .filter(User.email.in_([account["email"] for account in DEMO_ACCOUNTS]))
+        .all()
+    }
+    return [
+        {"label": account["label"], "email": account["email"], "password": account["password"]}
+        for account in DEMO_ACCOUNTS
+        if account["email"] in seeded_emails
+    ]

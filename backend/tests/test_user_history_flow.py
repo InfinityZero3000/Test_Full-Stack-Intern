@@ -1,9 +1,11 @@
+from app.models.credit_log import CreditLog
 from app.models.enums import Role
 from app.models.enums import TransactionStatus
 from app.models.feature import Feature
 from app.models.package import Package
 from app.models.transaction import Transaction
 from app.models.user import User
+from app.models.user_feature import UserFeature
 from seed import seed_data
 
 
@@ -61,9 +63,14 @@ def test_admin_can_manage_features(client, create_user, auth_headers):
 
 def test_seed_data_creates_default_records(db_session):
     seed_data(db_session)
+    seed_data(db_session)
     assert db_session.query(User).count() == 2
     assert db_session.query(Feature).count() == 4
     assert db_session.query(Package).count() == 3
+    assert db_session.query(Transaction).count() == 4
+    assert db_session.query(CreditLog).count() == 4
+    assert db_session.query(UserFeature).count() == 4
+    assert db_session.query(User).filter(User.email == "user@example.com").one().current_credits == 2070
 
 
 def test_transactions_can_be_filtered_by_status(
